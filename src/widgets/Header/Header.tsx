@@ -28,7 +28,7 @@ const Header: React.FC<HeaderProps> = ({
       		))}
       	</ul>
       </nav>
-      <Button text="LogIn" />
+      {/*<Button text="LogIn" />*/}
     </header>
   );
 };
