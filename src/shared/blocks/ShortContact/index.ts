@@ -1,1 +1,1 @@
-export { default } from "./ShortContact";
+export { default } from './ShortContact';

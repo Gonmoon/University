@@ -7,7 +7,6 @@ import ToDo from '@pages/ToDo';
 import Material from '@pages/Material';
 import NotFoundPage from '@pages/NotFoundPage';
 
-
 import { INavItem } from '@types/types';
 import logo from '@assets/Logo.png';
 
@@ -16,24 +15,24 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import './App.css';
 
 function App() {
-  let navItems: INavItem[] = [
-    { id: "1", label: "Home", href: "/"},
-    { id: "2", label: "ToDo", href: "/todo"},
-    { id: "3", label: "Material", href: "/material"}
-  ]
+    let navItems: INavItem[] = [
+        { id: '1', label: 'Home', href: '/' },
+        { id: '2', label: 'ToDo', href: '/todo' },
+        { id: '3', label: 'Material', href: '/material' },
+    ];
 
-  return (
-    <BrowserRouter>
-      <Header logo={logo} navItems={navItems}/>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/todo" element={<ToDo />} />
-        <Route path="/material" element={<Material />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-      <Footer text="©Made In China"/>
-    </BrowserRouter>
-  );
+    return (
+        <BrowserRouter>
+            <Header logo={logo} navItems={navItems} />
+            <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/todo" element={<ToDo />} />
+                <Route path="/material" element={<Material />} />
+                <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+            <Footer text="©Made In China" />
+        </BrowserRouter>
+    );
 }
 
 export default App;

@@ -19,37 +19,40 @@ const ToDo: React.FC = () => {
     const [editingText, setEditingText] = useState('');
 
     useEffect(() => {
-        axios.get(API_URL)
-            .then(res => setTodos(res.data))
-            .catch(err => console.error(err));
+        axios
+            .get(API_URL)
+            .then((res) => setTodos(res.data))
+            .catch((err) => console.error(err));
     }, []);
 
     const addTodo = () => {
         if (!newTodo.trim()) return;
         const todo: Omit<Todo, 'id'> = { text: newTodo, completed: false, selected: false };
-        axios.post(API_URL, todo)
-            .then(res => setTodos([...todos, res.data]))
-            .catch(err => console.error(err));
+        axios
+            .post(API_URL, todo)
+            .then((res) => setTodos([...todos, res.data]))
+            .catch((err) => console.error(err));
         setNewTodo('');
     };
 
     const deleteTodo = (id: number) => {
-        axios.delete(`${API_URL}/${id}`)
-            .then(() => setTodos(todos.filter(todo => todo.id !== id)))
-            .catch(err => console.error(err));
+        axios
+            .delete(`${API_URL}/${id}`)
+            .then(() => setTodos(todos.filter((todo) => todo.id !== id)))
+            .catch((err) => console.error(err));
     };
 
     const deleteSelected = () => {
-        const selectedIds = todos.filter(t => t.selected).map(t => t.id);
-        Promise.all(selectedIds.map(id => axios.delete(`${API_URL}/${id}`)))
-            .then(() => setTodos(todos.filter(t => !t.selected)))
-            .catch(err => console.error(err));
+        const selectedIds = todos.filter((t) => t.selected).map((t) => t.id);
+        Promise.all(selectedIds.map((id) => axios.delete(`${API_URL}/${id}`)))
+            .then(() => setTodos(todos.filter((t) => !t.selected)))
+            .catch((err) => console.error(err));
     };
 
     const toggleSelect = (id: number) => {
-        setTodos(todos.map(todo =>
-            todo.id === id ? { ...todo, selected: !todo.selected } : todo
-        ));
+        setTodos(
+            todos.map((todo) => (todo.id === id ? { ...todo, selected: !todo.selected } : todo)),
+        );
     };
 
     // открыть модалку
@@ -61,13 +64,14 @@ const ToDo: React.FC = () => {
     // сохранить через axios
     const saveEditing = () => {
         if (!editingTodo) return;
-        axios.put(`${API_URL}/${editingTodo.id}`, { text: editingText })
-            .then(res => {
-                setTodos(todos.map(todo => todo.id === editingTodo.id ? res.data : todo));
+        axios
+            .put(`${API_URL}/${editingTodo.id}`, { text: editingText })
+            .then((res) => {
+                setTodos(todos.map((todo) => (todo.id === editingTodo.id ? res.data : todo)));
                 setEditingTodo(null);
                 setEditingText('');
             })
-            .catch(err => console.error(err));
+            .catch((err) => console.error(err));
     };
 
     const cancelEditing = () => {
@@ -82,7 +86,7 @@ const ToDo: React.FC = () => {
                 <input
                     type="text"
                     value={newTodo}
-                    onChange={e => setNewTodo(e.target.value)}
+                    onChange={(e) => setNewTodo(e.target.value)}
                     placeholder="Add Todo"
                     className={styles.input}
                 />
@@ -91,7 +95,7 @@ const ToDo: React.FC = () => {
             </div>
 
             <ul className={styles.todo_list}>
-                {todos.map(todo => (
+                {todos.map((todo) => (
                     <li
                         key={todo.id}
                         className={`${styles.todo_item} ${todo.selected ? styles.selected : ''}`}
@@ -124,7 +128,7 @@ const ToDo: React.FC = () => {
                         <input
                             type="text"
                             value={editingText}
-                            onChange={e => setEditingText(e.target.value)}
+                            onChange={(e) => setEditingText(e.target.value)}
                             className={styles.modal_input}
                         />
                         <div className={styles.modal_buttons}>
