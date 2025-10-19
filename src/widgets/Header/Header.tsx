@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { INavItem } from '@types/types';
-import Button from '@shared/components/Button';
+// import Button from '@shared/components/Button';
 import styles from './Header.module.css';
 
 interface HeaderProps {

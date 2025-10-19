@@ -1,5 +1,5 @@
 import React from 'react';
-import { INavItem, IArticle } from '@types/types';
+import { IArticle } from '@types/types';
 
 import Info from '@shared/blocks/Info';
 import About from '@shared/blocks/About';
@@ -8,7 +8,7 @@ import ShortContact from '@shared/blocks/ShortContact';
 import logo from '@assets/Logo.png';
 
 const HomePage: React.FC = () => {
-    let articles: IArticle[] = [
+    const articles: IArticle[] = [
         {
             id: '123',
             href: 'article1.png',

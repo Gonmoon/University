@@ -24,6 +24,7 @@
     color: #db5c01;
     background: #1b1612;
     padding: 8px 15px;
+    margin: 0 0 5px 0;
 }
 .input:focus {
     border: 1px solid #fff;
@@ -92,4 +93,47 @@
     display: flex;
     gap: 1rem;
     justify-content: flex-end;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    color: #fff;
+    font-size: 24px;
+    justify-content: center;
+    align-items: center;
+}
+.filterGroup {
+    margin: 0 3px 0 0;
+}
+.searchInput {
+    border: 1px solid #db5c01;
+    border-radius: 8px;
+    font-size: 18px;
+    color: #db5c01;
+    background: #1b1612;
+    padding: 8px 15px;
+    margin: 0 0 5px 0;
+}
+.select {
+    border: 1px solid #db5c01;
+    border-radius: 8px;
+    font-size: 18px;
+    color: #db5c01;
+    background: #1b1612;
+    padding: 8px 15px;
+    margin: 0 0 5px 0;
+}
+.resetButton {
+    border: 1px solid #db5c01;
+    border-radius: 8px;
+    font-size: 18px;
+    color: #db5c01;
+    background: #1b1612;
+    padding: 8px 15px;
+    margin: 0 0 5px 0;
+}
+.resetButton:hover {
+    border: 1px solid #fff;
+    color: #fff;
 }

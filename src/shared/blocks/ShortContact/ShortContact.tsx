@@ -8,7 +8,7 @@ interface ShortContactProps {
     text: string;
 }
 
-const ShortContact: React.FC = ({ info, href, text }) => {
+const ShortContact: React.FC<ShortContactProps> = ({ info, href, text }) => {
     return (
         <section className={styles.contact}>
             <h3 className={styles.info}>{info}</h3>

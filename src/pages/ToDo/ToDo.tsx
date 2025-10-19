@@ -1,77 +1,91 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import { useAppSelector, useAppDispatch } from '../../store/hooks';
+import { useTranslation } from 'react-i18next';
+import {
+    fetchTodos,
+    addTodo,
+    deleteTodo,
+    updateTodo,
+    deleteSelectedTodos,
+    toggleSelect,
+    clearError,
+} from '../../store/slices/todosSlice';
+import {
+    setSortBy,
+    setFilterBy,
+    setSearchText,
+    resetFilters,
+} from '../../store/slices/filtersSlice';
 import Button from '@shared/components/Button';
+import TodoFilters from './TodoFilters';
+import TodoList from './TodoList';
+import TodoModal from './TodoModal';
+import LanguageSwitcher from '../../i18n/LanguageSwitcher';
 import styles from './ToDo.module.css';
 
-interface Todo {
-    id: number;
-    text: string;
-    completed: boolean;
-    selected: boolean;
-}
-
-const API_URL = 'http://localhost:3001/todos';
-
 const ToDo: React.FC = () => {
-    const [todos, setTodos] = useState<Todo[]>([]);
+    const { t } = useTranslation();
+    const dispatch = useAppDispatch();
+    const { items: todos, loading, error } = useAppSelector((state) => state.todos);
+    const filters = useAppSelector((state) => state.filters);
+
     const [newTodo, setNewTodo] = useState('');
-    const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
+    const [editingTodo, setEditingTodo] = useState<any>(null);
     const [editingText, setEditingText] = useState('');
 
     useEffect(() => {
-        axios
-            .get(API_URL)
-            .then((res) => setTodos(res.data))
-            .catch((err) => console.error(err));
-    }, []);
+        dispatch(fetchTodos());
+    }, [dispatch]);
 
-    const addTodo = () => {
+    useEffect(() => {
+        if (error) {
+            const timer = setTimeout(() => {
+                dispatch(clearError());
+            }, 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [error, dispatch]);
+
+    const handleAddTodo = () => {
         if (!newTodo.trim()) return;
-        const todo: Omit<Todo, 'id'> = { text: newTodo, completed: false, selected: false };
-        axios
-            .post(API_URL, todo)
-            .then((res) => setTodos([...todos, res.data]))
-            .catch((err) => console.error(err));
-        setNewTodo('');
+        dispatch(addTodo(newTodo))
+            .unwrap()
+            .then(() => {
+                setNewTodo('');
+            })
+            .catch((err) => {
+                console.error('Failed to add todo:', err);
+            });
     };
 
-    const deleteTodo = (id: number) => {
-        axios
-            .delete(`${API_URL}/${id}`)
-            .then(() => setTodos(todos.filter((todo) => todo.id !== id)))
-            .catch((err) => console.error(err));
+    const handleDeleteTodo = (id: number) => {
+        dispatch(deleteTodo(id));
     };
 
-    const deleteSelected = () => {
-        const selectedIds = todos.filter((t) => t.selected).map((t) => t.id);
-        Promise.all(selectedIds.map((id) => axios.delete(`${API_URL}/${id}`)))
-            .then(() => setTodos(todos.filter((t) => !t.selected)))
-            .catch((err) => console.error(err));
+    const handleDeleteSelected = () => {
+        dispatch(deleteSelectedTodos());
     };
 
-    const toggleSelect = (id: number) => {
-        setTodos(
-            todos.map((todo) => (todo.id === id ? { ...todo, selected: !todo.selected } : todo)),
-        );
+    const handleToggleSelect = (id: number) => {
+        dispatch(toggleSelect(id));
     };
 
-    // открыть модалку
-    const startEditing = (todo: Todo) => {
+    const startEditing = (todo: any) => {
         setEditingTodo(todo);
         setEditingText(todo.text);
     };
 
-    // сохранить через axios
     const saveEditing = () => {
         if (!editingTodo) return;
-        axios
-            .put(`${API_URL}/${editingTodo.id}`, { text: editingText })
-            .then((res) => {
-                setTodos(todos.map((todo) => (todo.id === editingTodo.id ? res.data : todo)));
+        dispatch(updateTodo({ id: editingTodo.id, text: editingText }))
+            .unwrap()
+            .then(() => {
                 setEditingTodo(null);
                 setEditingText('');
             })
-            .catch((err) => console.error(err));
+            .catch((err) => {
+                console.error('Failed to update todo:', err);
+            });
     };
 
     const cancelEditing = () => {
@@ -79,66 +93,101 @@ const ToDo: React.FC = () => {
         setEditingText('');
     };
 
-    return (
-        <section className={styles.wrapper}>
-            <h1 className={styles.title}>Todo List</h1>
-            <div className={styles.input_wrapper}>
-                <input
-                    type="text"
-                    value={newTodo}
-                    onChange={(e) => setNewTodo(e.target.value)}
-                    placeholder="Add Todo"
-                    className={styles.input}
-                />
-                <Button text="ADD" onClick={addTodo} />
-                <Button text="Delete Selected" onClick={deleteSelected} />
-            </div>
+    const filteredAndSortedTodos = React.useMemo(() => {
+        let filtered = [...todos];
 
-            <ul className={styles.todo_list}>
-                {todos.map((todo) => (
-                    <li
-                        key={todo.id}
-                        className={`${styles.todo_item} ${todo.selected ? styles.selected : ''}`}
-                        onClick={() => toggleSelect(todo.id)}
-                    >
-                        <div className={styles.wrapper_item}>
-                            <span className={styles.todo_item_text}>{todo.text}</span>
-                            <Button
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    startEditing(todo);
-                                }}
-                                text="Edit"
-                            />
-                            <Button
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    deleteTodo(todo.id);
-                                }}
-                                text="Delete"
-                            />
-                        </div>
-                    </li>
-                ))}
-            </ul>
-            {editingTodo && (
-                <div className={styles.modal_overlay}>
-                    <div className={styles.modal}>
-                        <h2>Edit Todo</h2>
-                        <input
-                            type="text"
-                            value={editingText}
-                            onChange={(e) => setEditingText(e.target.value)}
-                            className={styles.modal_input}
-                        />
-                        <div className={styles.modal_buttons}>
-                            <Button text="Save" onClick={saveEditing} />
-                            <Button text="Cancel" onClick={cancelEditing} />
-                        </div>
+        if (filters.filterBy === 'completed') {
+            filtered = filtered.filter((todo) => todo.completed);
+        } else if (filters.filterBy === 'active') {
+            filtered = filtered.filter((todo) => !todo.completed);
+        } else if (filters.filterBy === 'selected') {
+            filtered = filtered.filter((todo) => todo.selected);
+        }
+
+        if (filters.searchText) {
+            filtered = filtered.filter((todo) =>
+                todo.text.toLowerCase().includes(filters.searchText.toLowerCase()),
+            );
+        }
+
+        if (filters.sortBy === 'text-asc') {
+            filtered.sort((a, b) => a.text.localeCompare(b.text));
+        } else if (filters.sortBy === 'text-desc') {
+            filtered.sort((a, b) => b.text.localeCompare(a.text));
+        } else if (filters.sortBy === 'completed') {
+            filtered.sort((a, b) => Number(b.completed) - Number(a.completed));
+        }
+
+        return filtered;
+    }, [todos, filters]);
+
+    if (loading && todos.length === 0) {
+        return (
+            <>
+                <LanguageSwitcher />
+                <div className={styles.loading}>{t('loading')}</div>
+            </>
+        );
+    }
+
+    return (
+        <>
+            {/* Просто вставляем кнопку переключения языка */}
+            <LanguageSwitcher />
+
+            <section className={styles.wrapper}>
+                <h1 className={styles.title}>{t('todo.title')}</h1>
+
+                {error && (
+                    <div className={styles.error}>
+                        {t('error')}: {error}
+                        <button
+                            onClick={() => dispatch(clearError())}
+                            className={styles.closeError}
+                        >
+                            ×
+                        </button>
                     </div>
+                )}
+
+                <div className={styles.input_wrapper}>
+                    <input
+                        type="text"
+                        value={newTodo}
+                        onChange={(e) => setNewTodo(e.target.value)}
+                        placeholder={t('todo.addPlaceholder')}
+                        className={styles.input}
+                        onKeyPress={(e) => e.key === 'Enter' && handleAddTodo()}
+                    />
+                    <Button text={t('todo.add')} onClick={handleAddTodo} disabled={loading} />
+                    <Button
+                        text={t('todo.deleteSelected')}
+                        onClick={handleDeleteSelected}
+                        disabled={!todos.some((todo) => todo.selected)}
+                    />
                 </div>
-            )}
-        </section>
+
+                <TodoFilters />
+
+                <TodoList
+                    todos={filteredAndSortedTodos}
+                    onToggleSelect={handleToggleSelect}
+                    onEdit={startEditing}
+                    onDelete={handleDeleteTodo}
+                    loading={loading}
+                />
+
+                {editingTodo && (
+                    <TodoModal
+                        editingText={editingText}
+                        setEditingText={setEditingText}
+                        onSave={saveEditing}
+                        onCancel={cancelEditing}
+                        t={t}
+                    />
+                )}
+            </section>
+        </>
     );
 };
 

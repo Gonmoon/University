@@ -232,7 +232,10 @@ const Material: React.FC = () => {
                                                         sx={{
                                                             color: '#cbb796',
                                                             py: 1,
-                                                            fontSize: { xs: '0.9rem', md: '1rem' },
+                                                            fontSize: {
+                                                                xs: '0.9rem',
+                                                                md: '1rem',
+                                                            },
                                                         }}
                                                     >
                                                         {option}
